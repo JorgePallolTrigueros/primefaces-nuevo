@@ -9,11 +9,18 @@ import entities.Novela;
 import entities.Usuario;
 import com.pallol.novela.repository.UsuarioRepository;
 import java.util.List;
+import java.nio.charset.StandardCharsets;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class UsuarioService {
+
+    @Autowired
+    private PasswordEncoder encoder;
 
     @Autowired
     private UsuarioRepository usuarioRepository;
@@ -45,8 +52,14 @@ public class UsuarioService {
         return Usuario;
     }
 
-    public Usuario creaOActualizaUsuario(Usuario Usuario) {
-        return usuarioRepository.save(Usuario);
+    public Usuario creaOActualizaUsuario(Usuario usuario) {
+        String clave = usuario.getContrasena();
+        if (clave == null || clave.trim().isEmpty() || clave.length() < 8
+                || clave.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Clave no válida");
+        }
+        usuario.setContrasena(encoder.encode(clave));
+        return usuarioRepository.save(usuario);
     }
 
     public void eliminaUsuario(Usuario Usuario) {

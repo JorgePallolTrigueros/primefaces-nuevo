@@ -54,8 +54,8 @@ public class Usuario implements Serializable {
     private String codigo;
     @Basic(optional = false)
     @NotNull
-    @Size(min = 1, max = 45)
-    @Column(name = "contrasena")
+    @Size(min = 1, max = 255)
+    @Column(name = "contrasena", length = 255)
     private String contrasena;
     @Basic(optional = false)
     @NotNull
@@ -187,5 +187,5 @@ public class Usuario implements Serializable {
     public String toString() {
         return "com.pallol.novela.entities.Usuario[ usuarioId=" + usuarioId + " ]";
     }
-    
+
 }

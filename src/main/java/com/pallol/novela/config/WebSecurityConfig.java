@@ -4,6 +4,9 @@ package com.pallol.novela.config;
 import com.pallol.novela.service.UsuarioPersonaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
+import java.nio.charset.StandardCharsets;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
@@ -55,9 +58,19 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
         return authenticationManager();
     }
 
-    @Autowired
-    public void configureGlobal(AuthenticationManagerBuilder auth) throws Exception {
+    @Bean
+    public static PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder(12) {
+            @Override
+            public boolean matches(CharSequence clave, String hash) {
+                return clave != null && clave.toString().getBytes(StandardCharsets.UTF_8).length <= 72
+                        && super.matches(clave, hash);
+            }
+        };
+    }
 
-        auth.userDetailsService(usuarioPersonaService);
+    @Autowired
+    public void configureGlobal(AuthenticationManagerBuilder auth, PasswordEncoder encoder) throws Exception {
+        auth.userDetailsService(usuarioPersonaService).passwordEncoder(encoder);
     }
 }
