@@ -1,6 +1,5 @@
 HELP.md
 target/
-!.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**
 !**/src/test/**
 
@@ -29,3 +28,25 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Configuración local, bases de datos y salidas generadas
+.env
+.env.*
+!.env.example
+application-local.*
+application-privado.*
+*.log
+*.sql
+*.mv.db
+*.trace.db
+*.h2.db
+*.class
+*.war
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+/bin/
+/out/
+/generated-sources/
+/metamodel/
+.DS_Store
+Thumbs.db

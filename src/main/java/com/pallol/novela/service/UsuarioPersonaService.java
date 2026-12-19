@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
 import java.util.Set;
-import org.hibernate.Hibernate;
+
 
 @Service
 public class UsuarioPersonaService implements UserDetailsService {
@@ -29,8 +29,9 @@ public class UsuarioPersonaService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String codigo) {
         Usuario usuario = usuarioRepository.findByCodigo(codigo);
-        if (usuario == null) {
-            throw new UsernameNotFoundException(codigo);
+        if (usuario == null || usuario.getContrasena() == null
+                || !usuario.getContrasena().matches("[$]2[aby][$][0-9]{2}[$][./A-Za-z0-9]{53}")) {
+            throw new UsernameNotFoundException("Cuenta no disponible");
         }
 
         Set<GrantedAuthority> grantedAuthorities = new HashSet<>();
@@ -39,6 +40,6 @@ public class UsuarioPersonaService implements UserDetailsService {
             grantedAuthorities.add(new SimpleGrantedAuthority(rol.getNombre()));
         }
 
-        return new org.springframework.security.core.userdetails.User("{noop}"+usuario.getCodigo(), "{noop}"+usuario.getContrasena(), grantedAuthorities);
+        return new org.springframework.security.core.userdetails.User(usuario.getCodigo(), usuario.getContrasena(), grantedAuthorities);
     }
 }

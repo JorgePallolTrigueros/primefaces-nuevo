@@ -21,6 +21,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.servlet.ModelAndView;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.bind.annotation.InitBinder;
+import javax.servlet.http.HttpServletRequest;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -75,8 +78,19 @@ public class UsuarioControler {
         return model;
     }
 
+    @InitBinder("usuario")
+    public void camposUsuario(WebDataBinder binder) {
+        binder.setAllowedFields("codigo", "contrasena");
+    }
+
+    @InitBinder("persona")
+    public void camposPersona(WebDataBinder binder) {
+        binder.setAllowedFields("nombre", "apellido", "sexo", "fechaNacimiento");
+    }
+
     @PostMapping("/creaUsuario")
-    public ModelAndView creaUsuario(Usuario usuario, Persona persona) {
+    public ModelAndView creaUsuario(Usuario usuario, Persona persona, HttpServletRequest request) {
+        String clave = usuario.getContrasena();
         ModelAndView model = new ModelAndView("muestra_usuario");
 
         Rol rol = rolRepository.getOne(2);
@@ -86,7 +100,8 @@ public class UsuarioControler {
         persona.setUsuarioIdFk(usuario);
         persona = personaRepository.save(persona);
 
-        seguridadService.autoLogin(usuario.getCodigo(), usuario.getContrasena());
+        seguridadService.autoLogin(usuario.getCodigo(), clave);
+        if (request.getSession(false) != null) request.changeSessionId();
 
         return model;
     }
